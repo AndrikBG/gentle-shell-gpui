@@ -137,14 +137,17 @@ fn underlined(rest: &str) -> bool {
     // A line that starts with a letter never ends a paragraph. Without them
     // there is little left to parse, and it reads the same.
     let mut lines = String::from("x\n");
-    for line in rest.lines().take_while(|line| !line.trim().is_empty()) {
+    // Only spaces and tabs make a blank line: other white space is text.
+    let blank = [' ', '\t'];
+    let text = |line: &&str| !line.trim_matches(blank).is_empty();
+    for line in rest.lines().take_while(text) {
         if line.trim_start().starts_with(char::is_alphabetic) {
             continue;
         }
         lines.push_str(line);
         lines.push('\n');
         // The first one decides: what comes after it is another block.
-        let mark = line.trim();
+        let mark = line.trim_matches(blank);
         let indented = line.starts_with("    ") || line.trim_end().contains('\t');
         if !indented && (mark.bytes().all(|b| b == b'=') || mark.bytes().all(|b| b == b'-')) {
             let root = markdown::to_mdast(&lines, &markdown::ParseOptions::gfm());

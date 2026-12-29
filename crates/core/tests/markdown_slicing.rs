@@ -188,7 +188,8 @@ fn cuts_fall_on_character_boundaries_and_keep_windows_line_ends() {
 #[test]
 fn a_huge_underlined_heading_is_never_cut() {
     let title = "words of one title line\n".repeat(1000);
-    for underline in ["===", "  ---  "] {
+    // A line with only a no-break space is text: it doesn't end the title.
+    for underline in ["===", "  ---  ", "\u{a0}\n==="] {
         let source = format!("{title}{underline}\n\n{}", paragraphs(500));
         let slices = slice_source(&source);
         assert_rebuilds(&source, &slices);
